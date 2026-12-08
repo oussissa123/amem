@@ -1,4 +1,4 @@
-// Package config reads the process configuration (AMEM_* variables) and
+// Package config reads the process configuration (HONGANDI_* variables) and
 // builds the local caller (spec 02 §14.1, §15).
 package config
 
@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/embed"
-	"github.com/oussissa/amem/internal/service"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/embed"
+	"github.com/oussissa/hongandi/internal/service"
 )
 
-const DefaultDatabaseURL = "postgres://amem:amem@127.0.0.1:5433/amem?sslmode=disable"
+const DefaultDatabaseURL = "postgres://hongandi:hongandi@127.0.0.1:5433/hongandi?sslmode=disable"
 
 type Config struct {
 	DatabaseURL string
@@ -30,24 +30,24 @@ type Config struct {
 
 func Load() Config {
 	c := Config{
-		DatabaseURL: env("AMEM_DATABASE_URL", DefaultDatabaseURL),
-		Root:        env("AMEM_ROOT", ""),
-		Listen:      env("AMEM_LISTEN", "127.0.0.1:7420"),
-		Project:     os.Getenv("AMEM_PROJECT"),
+		DatabaseURL: env("HONGANDI_DATABASE_URL", DefaultDatabaseURL),
+		Root:        env("HONGANDI_ROOT", ""),
+		Listen:      env("HONGANDI_LISTEN", "127.0.0.1:7420"),
+		Project:     os.Getenv("HONGANDI_PROJECT"),
 		Embeddings: embed.Config{
-			Provider:       os.Getenv("AMEM_EMBEDDINGS_PROVIDER"),
-			BaseURL:        os.Getenv("AMEM_EMBEDDINGS_BASE_URL"),
-			Model:          os.Getenv("AMEM_EMBEDDINGS_MODEL"),
-			APIKeyEnv:      os.Getenv("AMEM_EMBEDDINGS_API_KEY_ENV"),
-			QueryPrefix:    os.Getenv("AMEM_EMBEDDINGS_QUERY_PREFIX"),
-			DocumentPrefix: os.Getenv("AMEM_EMBEDDINGS_DOCUMENT_PREFIX"),
+			Provider:       os.Getenv("HONGANDI_EMBEDDINGS_PROVIDER"),
+			BaseURL:        os.Getenv("HONGANDI_EMBEDDINGS_BASE_URL"),
+			Model:          os.Getenv("HONGANDI_EMBEDDINGS_MODEL"),
+			APIKeyEnv:      os.Getenv("HONGANDI_EMBEDDINGS_API_KEY_ENV"),
+			QueryPrefix:    os.Getenv("HONGANDI_EMBEDDINGS_QUERY_PREFIX"),
+			DocumentPrefix: os.Getenv("HONGANDI_EMBEDDINGS_DOCUMENT_PREFIX"),
 		},
 		QueryTimeout: time.Second,
 	}
-	if n, err := strconv.Atoi(os.Getenv("AMEM_EMBEDDINGS_DIMS")); err == nil {
+	if n, err := strconv.Atoi(os.Getenv("HONGANDI_EMBEDDINGS_DIMS")); err == nil {
 		c.Embeddings.Dims = n
 	}
-	if d, err := time.ParseDuration(os.Getenv("AMEM_EMBEDDINGS_QUERY_TIMEOUT")); err == nil {
+	if d, err := time.ParseDuration(os.Getenv("HONGANDI_EMBEDDINGS_QUERY_TIMEOUT")); err == nil {
 		c.QueryTimeout = d
 	}
 	if c.Root == "" {
@@ -56,7 +56,7 @@ func Load() Config {
 			home, _ := os.UserHomeDir()
 			base = filepath.Join(home, ".local", "share")
 		}
-		c.Root = filepath.Join(base, "amem", "projects")
+		c.Root = filepath.Join(base, "hongandi", "projects")
 	}
 	return c
 }
@@ -75,12 +75,12 @@ var orchestratorVars = []string{"MULTICA_TASK_ID", "MULTICA_AGENT_NAME", "MULTIC
 //
 // An agent gets the contributor role so that RG-04 (no self-confirmation)
 // also holds locally; a human at the terminal gets admin on their machine.
-// The process is treated as an agent when AMEM_PRINCIPAL says so, or when it
+// The process is treated as an agent when HONGANDI_PRINCIPAL says so, or when it
 // runs under a known agent (Multica task, Claude Code, Codex): an agent
 // calling the CLI through its shell must not gain the human role.
 func LocalCaller(project string, forceAgent bool) *service.Caller {
 	host, _ := os.Hostname()
-	principal := os.Getenv("AMEM_PRINCIPAL")
+	principal := os.Getenv("HONGANDI_PRINCIPAL")
 	if principal == "" {
 		switch {
 		case os.Getenv("MULTICA_AGENT_NAME") != "":
@@ -105,12 +105,12 @@ func LocalCaller(project string, forceAgent bool) *service.Caller {
 	if strings.HasPrefix(principal, "agent:") {
 		role = domain.RoleContributor
 	}
-	if r, err := domain.ParseRole(os.Getenv("AMEM_LOCAL_ROLE")); err == nil {
+	if r, err := domain.ParseRole(os.Getenv("HONGANDI_LOCAL_ROLE")); err == nil {
 		role = r
 	}
 	cwd, _ := os.Getwd()
 	c := &service.Caller{Principal: principal, LocalRole: role, Configured: project, Cwd: cwd,
-		ExternalRef: os.Getenv("AMEM_EXTERNAL_REF")}
+		ExternalRef: os.Getenv("HONGANDI_EXTERNAL_REF")}
 	for _, k := range orchestratorVars {
 		if v := os.Getenv(k); v != "" {
 			if c.Orchestrator == nil {

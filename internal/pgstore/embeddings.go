@@ -7,8 +7,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/oussissa/amem/internal/chunk"
-	"github.com/oussissa/amem/internal/docstore"
+	"github.com/oussissa/hongandi/internal/chunk"
+	"github.com/oussissa/hongandi/internal/docstore"
 )
 
 // hnswMaxDims is the largest dimension pgvector can index with HNSW on the
@@ -19,7 +19,7 @@ const hnswMaxDims = 2000
 // extension is not available on the server; callers then stay lexical.
 func (db *DB) EnsureVector(ctx context.Context) error {
 	return pgx.BeginFunc(ctx, db.Pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('amem:migrate'))`); err != nil {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('hongandi:migrate'))`); err != nil {
 			return err
 		}
 		var available bool
@@ -46,7 +46,7 @@ func (db *DB) EnsureVector(ctx context.Context) error {
 func RegisterModel(ctx context.Context, db *DB, provider, name string, dims int) (int, error) {
 	var id int
 	err := pgx.BeginFunc(ctx, db.Pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('amem:migrate'))`); err != nil {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('hongandi:migrate'))`); err != nil {
 			return err
 		}
 		err := tx.QueryRow(ctx, `INSERT INTO embedding_models (provider, name, dims) VALUES ($1,$2,$3)

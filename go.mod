@@ -1,4 +1,4 @@
-module github.com/oussissa/amem
+module github.com/oussissa/hongandi
 
 go 1.26.11
 

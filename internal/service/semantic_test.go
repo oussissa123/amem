@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/embed"
-	"github.com/oussissa/amem/internal/search"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/embed"
+	"github.com/oussissa/hongandi/internal/search"
 )
 
 // conceptEmbedder maps words to concepts, so that French and English

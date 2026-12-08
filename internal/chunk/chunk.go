@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/oussissa/amem/internal/domain"
+	"github.com/oussissa/hongandi/internal/domain"
 )
 
 type Chunk struct {

@@ -11,12 +11,12 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/search"
-	"github.com/oussissa/amem/internal/service"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/search"
+	"github.com/oussissa/hongandi/internal/service"
 )
 
-const instructions = `Project memory (amem): durable knowledge of this software project — incidents, decisions, conventions, architecture, procedures, lessons — shared by every agent and developer working on it.
+const instructions = `Project memory (hongandi): durable knowledge of this software project — incidents, decisions, conventions, architecture, procedures, lessons — shared by every agent and developer working on it.
 - At the start of a task, call memory_overview.
 - Before diagnosing a problem or taking a decision, call memory_search with the exact error message or the question; read details with memory_read.
 - At the end of a task, record what others will need (cause and fix of an incident, a decision, a pitfall, a convention) with memory_record, citing sources (ticket, commits, files). What you did not verify is a hypothesis.
@@ -36,7 +36,7 @@ type server struct {
 // New builds an MCP server bound to one caller (one per stdio process or HTTP session).
 func New(svc *service.Service, caller *service.Caller, version string) *mcp.Server {
 	s := &server{svc: svc, caller: caller}
-	srv := mcp.NewServer(&mcp.Implementation{Name: "amem", Title: "Agent Memory Core", Version: version},
+	srv := mcp.NewServer(&mcp.Implementation{Name: "hongandi", Title: "Hongandi", Version: version},
 		&mcp.ServerOptions{Instructions: instructions})
 	ro := &mcp.ToolAnnotations{ReadOnlyHint: true}
 

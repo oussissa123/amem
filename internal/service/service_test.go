@@ -12,27 +12,27 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/oussissa/amem/internal/docstore"
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/pgstore"
-	"github.com/oussissa/amem/internal/search"
-	"github.com/oussissa/amem/internal/service"
+	"github.com/oussissa/hongandi/internal/docstore"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/search"
+	"github.com/oussissa/hongandi/internal/service"
 )
 
 // newService creates a throw-away database. Tests are skipped unless
-// AMEM_TEST_DATABASE_URL points to a PostgreSQL superuser connection.
+// HONGANDI_TEST_DATABASE_URL points to a PostgreSQL superuser connection.
 func newService(t *testing.T) *service.Service {
 	t.Helper()
-	admin := os.Getenv("AMEM_TEST_DATABASE_URL")
+	admin := os.Getenv("HONGANDI_TEST_DATABASE_URL")
 	if admin == "" {
-		t.Skip("AMEM_TEST_DATABASE_URL not set")
+		t.Skip("HONGANDI_TEST_DATABASE_URL not set")
 	}
 	ctx := context.Background()
 	conn, err := pgx.Connect(ctx, admin)
 	if err != nil {
 		t.Fatal(err)
 	}
-	name := fmt.Sprintf("amem_test_%d", rand.Uint32())
+	name := fmt.Sprintf("hongandi_test_%d", rand.Uint32())
 	if _, err := conn.Exec(ctx, "CREATE DATABASE "+name); err != nil {
 		t.Fatal(err)
 	}

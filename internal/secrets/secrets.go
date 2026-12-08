@@ -28,7 +28,7 @@ var rules = []Rule{
 	{"openai-key", regexp.MustCompile(`\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}\b`)},
 	{"anthropic-key", regexp.MustCompile(`\bsk-ant-[A-Za-z0-9_-]{32,}\b`)},
 	{"google-api-key", regexp.MustCompile(`\bAIza[0-9A-Za-z_-]{35}\b`)},
-	{"amem-token", regexp.MustCompile(`\bamem_[A-Za-z0-9]{32}\b`)},
+	{"hongandi-token", regexp.MustCompile(`\bhongandi_[A-Za-z0-9]{32}\b`)},
 	{"jwt", regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b`)},
 	{"private-key", regexp.MustCompile(`-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY-----`)},
 	{"connection-string-password", regexp.MustCompile(`\b[a-z][a-z0-9+.-]*://[^\s:/@]+:[^\s@/]{3,}@`)},
@@ -37,7 +37,7 @@ var rules = []Rule{
 
 var candidateRe = regexp.MustCompile(`[A-Za-z0-9+/=_-]{24,}`)
 
-// allowlist removes common high-entropy non-secrets: hashes, ULIDs, UUIDs, amem keys.
+// allowlist removes common high-entropy non-secrets: hashes, ULIDs, UUIDs, hongandi keys.
 var allowRe = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64}|[0-9A-HJKMNP-TV-Z]{26}|[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12})$`)
 
 // Scanner applies the built-in rules plus project deny patterns.

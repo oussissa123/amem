@@ -16,7 +16,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/oussissa/amem/internal/domain"
+	"github.com/oussissa/hongandi/internal/domain"
 )
 
 type Store struct {

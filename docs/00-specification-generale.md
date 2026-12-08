@@ -1,6 +1,6 @@
-# Spécification générale — Agent Memory Core
+# Spécification générale — Hongandi
 
-**Nom de travail :** Agent Memory Core (`amem`)
+**Nom de travail :** Hongandi
 **Statut :** Spécification générale — révisée
 **Version :** 0.3
 **Date :** 20 novembre 2026
@@ -17,7 +17,7 @@
 | # | Changement |
 |---|---|
 | 13 | Ajout de l'architecture globale : schéma abstrait, schéma détaillé et flux principaux (§4.1–4.3) |
-| 14 | La mémoire est **par projet** : le « workspace » devient le **projet**, unité de mémoire pouvant regrouper plusieurs dépôts ; ajout de la résolution du projet et de la distinction projet amem / workspace Multica (§4.5) |
+| 14 | La mémoire est **par projet** : le « workspace » devient le **projet**, unité de mémoire pouvant regrouper plusieurs dépôts ; ajout de la résolution du projet et de la distinction projet hongandi / workspace Multica (§4.5) |
 | 15 | Intégrations organisées en deux familles (orchestrateurs, agents directs) ; Multica devient le banc d'essai prioritaire, avec Claude Code et Codex lancés directement comme seconde validation (§11, §16, §17-Q7) |
 | 16 | Nouvel outil `memory_projects` (projets accessibles et projet résolu) (§10.1) |
 
@@ -89,10 +89,10 @@ Trois familles de consommateurs accèdent, par trois interfaces équivalentes, �
                 │                           │                       │
                 ▼                           ▼                       ▼
  ┌─────────────────────────────── ACCÈS (équivalents) ───────────────────────────┐
- │            MCP (stdio · HTTP)       API HTTP REST          CLI amem            │
+ │            MCP (stdio · HTTP)       API HTTP REST          CLI hongandi        │
  └───────────────────────────────────────┬───────────────────────────────────────┘
                                          ▼
- ┌────────────────────────────── AGENT MEMORY CORE ──────────────────────────────┐
+ ┌────────────────────────────────── HONGANDI ───────────────────────────────────┐
  │                                                                               │
  │   ① Identifier l'appelant  →  ② Résoudre le PROJET  →  ③ Vérifier les droits  │
  │                                                                               │
@@ -134,18 +134,18 @@ flowchart TB
     CC["Claude Code direct<br/>.mcp.json du dépôt"]
     CX["Codex direct<br/>config.toml"]
     OTH["Autre agent / script"]
-    HUM["Humain<br/>CLI amem"]
+    HUM["Humain<br/>CLI hongandi"]
   end
 
-  subgraph ACC["Couche d'accès — binaire amem"]
+  subgraph ACC["Couche d'accès — binaire hongandi"]
     direction LR
-    MCPS["amem mcp<br/>MCP stdio<br/>(processus local de l'agent)"]
+    MCPS["hongandi mcp<br/>MCP stdio<br/>(processus local de l'agent)"]
     MCPH["/mcp<br/>MCP Streamable HTTP"]
     REST["/v1<br/>API REST"]
-    CLI["amem &lt;commande&gt;"]
+    CLI["hongandi &lt;commande&gt;"]
   end
 
-  MAG -- "stdio (amem sur la machine du démon)" --> MCPS
+  MAG -- "stdio (hongandi sur la machine du démon)" --> MCPS
   MAG -- "HTTP + jeton d'agent" --> MCPH
   CC --> MCPS
   CX --> MCPS
@@ -223,7 +223,7 @@ flowchart TB
 ```
 
 Lecture du schéma :
-- **Couche d'accès** : quatre portes d'entrée, aucune logique métier. `amem mcp` (stdio) est lancé par l'agent lui-même, sur sa machine, et hérite de son répertoire courant — c'est ce qui permet de reconnaître le projet par son dépôt Git.
+- **Couche d'accès** : quatre portes d'entrée, aucune logique métier. `hongandi mcp` (stdio) est lancé par l'agent lui-même, sur sa machine, et hérite de son répertoire courant — c'est ce qui permet de reconnaître le projet par son dépôt Git.
 - **Cœur** : chaque appel suit la même chaîne authentification → résolution du projet → autorisation → cas d'usage → règles du domaine.
 - **Persistance** : l'écriture va d'abord dans les fichiers (canoniques), puis dans PostgreSQL en une transaction ; tout ce qui est « dérivé » se reconstruit depuis les fichiers.
 - **Travaux** : indexation, embeddings, carte, extraction, réconciliation et rétention passent par une file persistante et ne bloquent jamais l'agent.
@@ -240,13 +240,13 @@ sequenceDiagram
   participant M as Serveur Multica
   participant D as Démon Multica
   participant A as Agent (Claude Code / Codex)
-  participant S as amem mcp (stdio)
-  participant C as Cœur amem
+  participant S as hongandi mcp (stdio)
+  participant C as Cœur hongandi
   P->>M: crée un ticket dans le projet Multica « MRA »
   M->>D: tâche (ticket, dépôts, mcp_config de l'agent)
   D->>A: lance l'agent dans le répertoire de la tâche avec mcp_config
   A->>S: démarre le serveur MCP (hérite du cwd et de l'env)
-  S->>C: résout le projet : dépôt Git du cwd → projet amem « mra »
+  S->>C: résout le projet : dépôt Git du cwd → projet hongandi « mra »
   A->>S: memory_overview
   S-->>A: carte L0 du projet « mra »
   A->>S: memory_search("erreur 502 sur /api/orders", context)
@@ -287,11 +287,11 @@ Règles de modélisation :
 - Les droits s'accordent par projet : un agent Multica peut être `contributor` sur `mra` et sans accès à `hospital`.
 - Aucune recherche ne traverse plusieurs projets ; une recherche « multi-projets » éventuelle (hors v1) exigera de les nommer explicitement et sera auditée.
 - Les connaissances transverses (conventions d'entreprise, par exemple) vivent dans un projet dédié (ex. `org-conventions`) auquel les agents ont un accès en lecture, et qu'ils interrogent explicitement.
-- **Projet amem ≠ workspace Multica.** Un workspace Multica contient plusieurs projets Multica ; chaque projet Multica est rattaché à un projet amem par `external_refs` (souvent un pour un).
+- **Projet hongandi ≠ workspace Multica.** Un workspace Multica contient plusieurs projets Multica ; chaque projet Multica est rattaché à un projet hongandi par `external_refs` (souvent un pour un).
 
 **Résolution du projet** — chaque appel est rattaché à un projet, dans cet ordre :
 1. argument explicite `project` de l'appel ;
-2. configuration du processus (`--project`, `AMEM_PROJECT`, en-tête HTTP `X-Amem-Project`) ;
+2. configuration du processus (`--project`, `HONGANDI_PROJECT`, en-tête HTTP `X-Hongandi-Project`) ;
 3. dépôt Git du répertoire courant de l'agent, ou de ses sous-répertoires immédiats (cas d'une tâche Multica contenant plusieurs dépôts) : l'URL distante normalisée est cherchée dans `repositories` ;
 4. référence externe fournie par le contexte de l'orchestrateur (ex. identifiant de projet Multica) ;
 5. si le principal n'a accès qu'à un seul projet : ce projet.
@@ -303,7 +303,7 @@ Sinon l'appel échoue avec `project_required` et la liste des projets accessible
 | Classe | Contenu | Localisation | Perte acceptable ? |
 |---|---|---|---|
 | **Canonique** | Documents de connaissance (Markdown + en-tête YAML), historique des versions, configuration du projet | Répertoire du projet | Non — sauvegarde obligatoire |
-| **Dérivée** | Métadonnées indexées, tranches (chunks), index lexical, embeddings, carte L0, index thématiques | PostgreSQL + fichiers générés | Oui — reconstruite par `amem index rebuild` |
+| **Dérivée** | Métadonnées indexées, tranches (chunks), index lexical, embeddings, carte L0, index thématiques | PostgreSQL + fichiers générés | Oui — reconstruite par `hongandi index rebuild` |
 | **Opérationnelle** | Principaux, jetons, droits, journal d'audit, file de travaux, retours (feedback), sessions ingérées | PostgreSQL (+ répertoire `sessions/`) | Non pour droits et audit — sauvegarde séparée ; travaux et sessions selon rétention |
 
 Règles :
@@ -454,11 +454,11 @@ Transports : stdio (local) et Streamable HTTP (serveur).
 REST JSON versionnée (`/v1`), authentification par jeton, pagination par curseur, `ETag`/`If-Match`, erreurs RFC 9457, contrat OpenAPI 3.1.
 
 ### 10.3 CLI
-`amem init | serve | mcp | overview | search | read | record | update | status | related | ingest | review | index | map | eval | backup | restore | token | doctor`.
+`hongandi init | serve | mcp | overview | search | read | record | update | status | related | ingest | review | index | map | eval | backup | restore | token | doctor`.
 
 ## 11. Intégrations
 
-Le cœur ne connaît aucun produit. Une intégration se limite à trois choses : **comment l'outil lance ou joint amem**, **comment le projet est résolu**, **sous quelle identité l'agent agit**. Les outils MCP, leurs paramètres et leurs réponses sont strictement les mêmes pour tous. Une intégration n'altère jamais le stockage interne du produit.
+Le cœur ne connaît aucun produit. Une intégration se limite à trois choses : **comment l'outil lance ou joint hongandi**, **comment le projet est résolu**, **sous quelle identité l'agent agit**. Les outils MCP, leurs paramètres et leurs réponses sont strictement les mêmes pour tous. Une intégration n'altère jamais le stockage interne du produit.
 
 Deux familles doivent fonctionner dès la v1 :
 
@@ -466,12 +466,12 @@ Deux familles doivent fonctionner dès la v1 :
 |---|---|---|
 | Qui lance l'agent | Le démon de l'orchestrateur, pour un ticket | Le développeur, dans son dépôt |
 | Où vit la config MCP | Dans l'orchestrateur (`mcp_config` de l'agent, ou serveur MCP du workspace lié à l'agent) | Dans le dépôt (`.mcp.json`) ou la config utilisateur (`~/.codex/config.toml`) |
-| Transport | stdio (amem installé sur la machine du démon) **ou** HTTP vers un serveur amem partagé | stdio (local) ou HTTP |
+| Transport | stdio (hongandi installé sur la machine du démon) **ou** HTTP vers un serveur hongandi partagé | stdio (local) ou HTTP |
 | Résolution du projet | Dépôt(s) Git de la tâche ; ou `project` fixé par agent ; ou référence externe Multica | Dépôt Git courant ; ou `--project` |
 | Identité | Un jeton par agent Multica → `agent:multica/<nom>` | `agent:<client>@<hôte>` (local) ou jeton |
 | Fin de tâche | Instructions de l'agent : `memory_record` / `memory_ingest` avec `ticket:multica/<id>` | Instructions projet (`CLAUDE.md`, `AGENTS.md`) |
 
-Chaque intégration fournit : la configuration (générée par `amem adapter install <outil>`), un court bloc d'instructions (« consulter `memory_overview` au démarrage, `memory_search` avant de diagnostiquer ou décider, enregistrer ce qui a été appris en fin de tâche »), et une vérification de bout en bout (`amem adapter check <outil>`).
+Chaque intégration fournit : la configuration (générée par `hongandi adapter install <outil>`), un court bloc d'instructions (« consulter `memory_overview` au démarrage, `memory_search` avant de diagnostiquer ou décider, enregistrer ce qui a été appris en fin de tâche »), et une vérification de bout en bout (`hongandi adapter check <outil>`).
 
 **Banc d'essai prioritaire : Multica**, car il exerce les deux familles à la fois (il lance Claude Code et Codex). La validation exige aussi un test avec Claude Code et Codex lancés directement. Ordre ensuite : Omnara (selon points d'extension vérifiés), puis guide d'intégration générique.
 
@@ -518,8 +518,8 @@ Go (service, workers, CLI, un seul binaire) ; PostgreSQL ≥ 16 + pgvector + pg_
 |---|---|---|
 | 1 — Noyau | Modèle, stockage fichiers, PostgreSQL et migrations, CRUD API/CLI, versions et concurrence, file de travaux, audit | Créer, lire, modifier avec conflit détecté ; reconstruire l'index depuis les fichiers |
 | 2 — Recherche lexicale, MCP et Multica | Carte L0, index L1, recherche exacte + lexicale + filtres, résolution du projet, serveur MCP (stdio + HTTP), intégrations Multica, Claude Code et Codex | Un agent lancé par Multica **et** un Claude Code / Codex lancé directement retrouvent un incident du même projet par message d'erreur en un appel |
-| 3 — Sémantique et évaluation | Pipeline d'embeddings, pgvector, RRF, jeu d'évaluation, `amem eval` | Mesures Recall@3 publiées, mode dégradé testé |
-| 4 — Extraction | Ingestion, extraction LLM, déduplication, revue humaine, transitions de statut | Une session ingérée produit des propositions revues via `amem review` |
+| 3 — Sémantique et évaluation | Pipeline d'embeddings, pgvector, RRF, jeu d'évaluation, `hongandi eval` | Mesures Recall@3 publiées, mode dégradé testé |
+| 4 — Extraction | Ingestion, extraction LLM, déduplication, revue humaine, transitions de statut | Une session ingérée produit des propositions revues via `hongandi review` |
 | 5 — Intégrations | Omnara, autres orchestrateurs, guide d'intégration générique, résolution par référence externe Multica | Chaque adaptateur testé de bout en bout |
 | 6 — Production | Droits fins, `restricted`, sauvegarde/restauration, tests de charge, concurrence, sécurité ; mode local embarqué (SQLite) | Campagne de tests de charge et d'isolation passée |
 

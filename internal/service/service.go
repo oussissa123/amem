@@ -14,11 +14,11 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/oussissa/amem/internal/docstore"
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/mapgen"
-	"github.com/oussissa/amem/internal/pgstore"
-	"github.com/oussissa/amem/internal/resolve"
+	"github.com/oussissa/hongandi/internal/docstore"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/mapgen"
+	"github.com/oussissa/hongandi/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/resolve"
 )
 
 type Service struct {
@@ -43,7 +43,7 @@ type Caller struct {
 	LocalRole domain.Role
 	Grants    map[string]domain.Role
 	// Resolution hints (spec 00 §4.5).
-	Configured  string // --project, AMEM_PROJECT, X-Amem-Project
+	Configured  string // --project, HONGANDI_PROJECT, X-Hongandi-Project
 	Cwd         string // stdio only
 	ExternalRef string // e.g. multica:<workspace>/<project>
 	// Orchestrator context recorded in the audit log (e.g. MULTICA_TASK_ID).

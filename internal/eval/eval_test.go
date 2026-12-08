@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/oussissa/amem/internal/search"
+	"github.com/oussissa/hongandi/internal/search"
 )
 
 func TestMetrics(t *testing.T) {

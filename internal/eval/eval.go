@@ -13,7 +13,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/oussissa/amem/internal/search"
+	"github.com/oussissa/hongandi/internal/search"
 )
 
 // Set is the YAML evaluation file.

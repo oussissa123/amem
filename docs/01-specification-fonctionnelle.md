@@ -1,4 +1,4 @@
-# Spécification fonctionnelle — Agent Memory Core
+# Spécification fonctionnelle — Hongandi
 
 **Version :** 0.3
 **Date :** 20 novembre 2026
@@ -11,7 +11,7 @@ Ce document décrit **ce que fait** le système, du point de vue de ses utilisat
 
 ## 1. Objet et périmètre
 
-Agent Memory Core (`amem`) offre à des agents IA et à des humains une mémoire de projet partagée, durable et interrogeable : incidents, décisions, conventions, architecture, procédures et leçons apprises. Il permet de :
+Hongandi offre à des agents IA et à des humains une mémoire de projet partagée, durable et interrogeable : incidents, décisions, conventions, architecture, procédures et leçons apprises. Il permet de :
 
 - **consulter** une carte d'orientation du projet ;
 - **rechercher** une connaissance par question, message d'erreur, identifiant ou filtres ;
@@ -41,7 +41,7 @@ Le périmètre exclu est celui du §3 de la spécification générale.
 | Projet | Unité de mémoire : un produit logiciel, éventuellement réparti sur plusieurs dépôts ; identifié par un slug (`project_id`). Toute connaissance appartient à exactement un projet |
 | Résolution du projet | Détermination du projet concerné par un appel (argument, configuration, dépôt Git courant, référence externe) |
 | Orchestrateur | Outil qui lance des agents pour traiter des tickets (Multica). À distinguer d'un **agent direct** lancé par un développeur (Claude Code, Codex) |
-| Workspace Multica | Espace de Multica regroupant plusieurs projets Multica ; ce n'est **pas** un projet amem |
+| Workspace Multica | Espace de Multica regroupant plusieurs projets Multica ; ce n'est **pas** un projet hongandi |
 | Connaissance | Unité durable, versionnée, typée ; un fichier Markdown à en-tête YAML |
 | Clé | Identifiant lisible d'une connaissance, ex. `INC-2026-014` |
 | Carte (L0) | Document compact d'orientation du projet |
@@ -67,7 +67,7 @@ Le périmètre exclu est celui du §3 de la spécification générale.
 | `procedure` | PRC | Mode opératoire | Prérequis, Étapes, Vérification, Retour arrière |
 | `note` | NOTE | Connaissance non classée | libre |
 
-Les sections sont recommandées (gabarits fournis par `amem record`), pas imposées.
+Les sections sont recommandées (gabarits fournis par `hongandi record`), pas imposées.
 
 ### 4.2 Statut de validité
 
@@ -98,9 +98,9 @@ Format : acteur principal · préconditions · scénario nominal · variantes/er
 ### UC-01 — Initialiser un projet
 - **Acteur** : Administrateur ou Développeur (mode local).
 - **Préconditions** : aucun projet de même slug.
-- **Nominal** : 1) `amem init <slug> [--name …] [--repo <url> …] [--path <dir>]` ; 2) le système crée l'arborescence, `project.yaml` (nom, description, dépôts liés — plusieurs dépôts possibles —, vocabulaire de thèmes vide, exclusions par défaut) ; 3) enregistre le projet ; 4) donne le rôle `admin` à l'initiateur ; 5) génère une carte L0 initiale.
+- **Nominal** : 1) `hongandi init <slug> [--name …] [--repo <url> …] [--path <dir>]` ; 2) le système crée l'arborescence, `project.yaml` (nom, description, dépôts liés — plusieurs dépôts possibles —, vocabulaire de thèmes vide, exclusions par défaut) ; 3) enregistre le projet ; 4) donne le rôle `admin` à l'initiateur ; 5) génère une carte L0 initiale.
 - **Variantes** : répertoire existant contenant des connaissances → proposé à l'import (UC-15). Slug déjà pris → erreur `project_exists`. Dépôt déjà rattaché à un autre projet → erreur `repository_taken` (un dépôt n'appartient qu'à un projet).
-- **Après coup** : `amem project add-repo <slug> <url>`, `amem project link <slug> multica:<workspace>/<projet>` ajoutent un dépôt ou une référence externe.
+- **Après coup** : `hongandi project add-repo <slug> <url>`, `hongandi project link <slug> multica:<workspace>/<projet>` ajoutent un dépôt ou une référence externe.
 - **Résultat** : projet utilisable, carte disponible.
 
 ### UC-02 — Consulter la carte du projet (L0)
@@ -151,11 +151,11 @@ Format : acteur principal · préconditions · scénario nominal · variantes/er
 - **Entrées** : texte ou fichier (≤ 2 Mo), type de matériau (`session`, `task_report`, `incident_log`, `note`), contexte (ticket, commits, composant), indice de types attendus.
 - **Nominal** : 1) masquage des secrets ; 2) application des exclusions ; 3) stockage dans `sessions/` ; 4) planification de l'extraction ; 5) réponse immédiate avec un identifiant de travail.
 - **Suite asynchrone** : extraction → propositions (`proposed`, origine `extracted`), chacune liée à la session source ; quasi-doublons transformés en propositions de mise à jour de la connaissance existante.
-- **Variantes** : aucun fournisseur LLM configuré → matériau stocké, travail en attente `needs_llm`, signalé par `amem doctor`.
+- **Variantes** : aucun fournisseur LLM configuré → matériau stocké, travail en attente `needs_llm`, signalé par `hongandi doctor`.
 
 ### UC-10 — Revoir les propositions
 - **Acteur** : Curateur.
-- **Nominal** : 1) `amem review` liste les propositions par ancienneté et gravité ; 2) pour chacune, affichage du résumé, des affirmations qualifiées, des sources et des doublons potentiels ; 3) le curateur confirme, modifie puis confirme, fusionne dans une connaissance existante, ou rejette avec motif.
+- **Nominal** : 1) `hongandi review` liste les propositions par ancienneté et gravité ; 2) pour chacune, affichage du résumé, des affirmations qualifiées, des sources et des doublons potentiels ; 3) le curateur confirme, modifie puis confirme, fusionne dans une connaissance existante, ou rejette avec motif.
 - **Résultat** : statut mis à jour, audit tracé.
 
 ### UC-11 — Donner un retour sur un résultat
@@ -169,11 +169,11 @@ Format : acteur principal · préconditions · scénario nominal · variantes/er
 
 ### UC-13 — Reconstruire les index
 - **Acteur** : Administrateur, Système (réconciliation).
-- **Nominal** : `amem index rebuild [--project P] [--embeddings]` recrée les données dérivées depuis les fichiers canoniques, sans interrompre la lecture (bascule à la fin). `amem index status` indique les documents en retard ou divergents.
+- **Nominal** : `hongandi index rebuild [--project P] [--embeddings]` recrée les données dérivées depuis les fichiers canoniques, sans interrompre la lecture (bascule à la fin). `hongandi index status` indique les documents en retard ou divergents.
 
 ### UC-14 — Sauvegarder et restaurer
 - **Acteur** : Administrateur.
-- **Nominal** : `amem backup` produit une archive horodatée (fichiers canoniques + données opérationnelles non reconstructibles) ; `amem restore` la réapplique puis reconstruit les index. Une restauration vers un projet existant non vide exige `--force`.
+- **Nominal** : `hongandi backup` produit une archive horodatée (fichiers canoniques + données opérationnelles non reconstructibles) ; `hongandi restore` la réapplique puis reconstruit les index. Une restauration vers un projet existant non vide exige `--force`.
 
 ### UC-15 — Importer et exporter
 - **Acteur** : Administrateur, Développeur.
@@ -181,18 +181,18 @@ Format : acteur principal · préconditions · scénario nominal · variantes/er
 
 ### UC-16 — Évaluer la qualité de recherche
 - **Acteur** : Administrateur, Développeur.
-- **Nominal** : `amem eval run <jeu.yaml>` exécute les requêtes du jeu, compare aux clés attendues, produit Recall@k, Precision@k, MRR, nDCG@10, latences, et compare au dernier rapport.
+- **Nominal** : `hongandi eval run <jeu.yaml>` exécute les requêtes du jeu, compare aux clés attendues, produit Recall@k, Precision@k, MRR, nDCG@10, latences, et compare au dernier rapport.
 
 ### UC-17 — Brancher un agent direct (Claude Code, Codex, autre)
 - **Acteur** : Développeur.
-- **Nominal** : 1) dans le dépôt, `amem adapter install claude-code` (ou `codex`) écrit la configuration MCP du produit (`.mcp.json` du dépôt pour Claude Code, `~/.codex/config.toml` pour Codex) et un court bloc d'instructions (`CLAUDE.md` / `AGENTS.md`) ; 2) `amem adapter check` démarre le serveur MCP comme le ferait l'agent, vérifie la résolution du projet et appelle `memory_overview`.
-- **Variantes** : dépôt non rattaché à un projet → proposition de `amem project add-repo` ; fichier d'instructions existant → bloc ajouté entre balises `<!-- amem:start -->` / `<!-- amem:end -->`, remplacé à la réinstallation, jamais dupliqué.
+- **Nominal** : 1) dans le dépôt, `hongandi adapter install claude-code` (ou `codex`) écrit la configuration MCP du produit (`.mcp.json` du dépôt pour Claude Code, `~/.codex/config.toml` pour Codex) et un court bloc d'instructions (`CLAUDE.md` / `AGENTS.md`) ; 2) `hongandi adapter check` démarre le serveur MCP comme le ferait l'agent, vérifie la résolution du projet et appelle `memory_overview`.
+- **Variantes** : dépôt non rattaché à un projet → proposition de `hongandi project add-repo` ; fichier d'instructions existant → bloc ajouté entre balises `<!-- hongandi:start -->` / `<!-- hongandi:end -->`, remplacé à la réinstallation, jamais dupliqué.
 
 ### UC-18 — Brancher un orchestrateur (Multica)
 - **Acteur** : Administrateur, Développeur.
-- **Préconditions** : projet amem créé et rattaché aux dépôts que traitent les agents Multica.
-- **Nominal** : 1) `amem adapter install multica --agent <nom> [--mode stdio|http]` crée le principal `agent:multica/<nom>`, son jeton (mode HTTP), et produit le JSON `mcp_config` à coller dans la configuration de l'agent Multica (ou à déclarer comme serveur MCP du workspace Multica lié aux agents) ; 2) il produit le bloc d'instructions à ajouter aux instructions de l'agent ; 3) lors d'une tâche, le démon Multica lance l'agent avec ce `mcp_config` ; le serveur amem résout le projet depuis les dépôts de la tâche ; 4) l'agent consulte la mémoire puis enregistre ce qu'il a appris en citant le ticket (`ticket:multica/<id>`).
-- **Variantes** : mode stdio → `amem` doit être installé sur chaque machine qui exécute un démon Multica et joindre la base ; mode HTTP → seul un serveur amem est requis, le jeton voyage dans l'en-tête ; tâche sans dépôt → le projet vient de l'argument `project`, de l'en-tête `X-Amem-Project` fixé pour l'agent, ou de la référence externe Multica.
+- **Préconditions** : projet hongandi créé et rattaché aux dépôts que traitent les agents Multica.
+- **Nominal** : 1) `hongandi adapter install multica --agent <nom> [--mode stdio|http]` crée le principal `agent:multica/<nom>`, son jeton (mode HTTP), et produit le JSON `mcp_config` à coller dans la configuration de l'agent Multica (ou à déclarer comme serveur MCP du workspace Multica lié aux agents) ; 2) il produit le bloc d'instructions à ajouter aux instructions de l'agent ; 3) lors d'une tâche, le démon Multica lance l'agent avec ce `mcp_config` ; le serveur hongandi résout le projet depuis les dépôts de la tâche ; 4) l'agent consulte la mémoire puis enregistre ce qu'il a appris en citant le ticket (`ticket:multica/<id>`).
+- **Variantes** : mode stdio → `hongandi` doit être installé sur chaque machine qui exécute un démon Multica et joindre la base ; mode HTTP → seul un serveur hongandi est requis, le jeton voyage dans l'en-tête ; tâche sans dépôt → le projet vient de l'argument `project`, de l'en-tête `X-Hongandi-Project` fixé pour l'agent, ou de la référence externe Multica.
 - **Résultat** : les mêmes outils et les mêmes données que pour un agent direct.
 
 ### UC-19 — Résoudre le projet d'un appel
@@ -219,7 +219,7 @@ Format : acteur principal · préconditions · scénario nominal · variantes/er
 - **EF-012** Normaliser thèmes (minuscules, alias résolus), composants et technologies.
 - **EF-013** Lire une connaissance par clé ou ULID, en version courante ou historique.
 - **EF-014** Modifier une connaissance avec version attendue obligatoire ; refuser sinon.
-- **EF-015** Conserver chaque version antérieure, consultable et comparable (`amem read --diff v2..v3`).
+- **EF-015** Conserver chaque version antérieure, consultable et comparable (`hongandi read --diff v2..v3`).
 - **EF-016** Supprimer logiquement (tombstone) ; purge physique réservée à l'administrateur, auditée.
 - **EF-017** Gérer les relations typées et `supersedes`, avec vérification que la cible existe dans le même projet.
 - **EF-018** Fournir des gabarits de corps par type.
@@ -269,7 +269,7 @@ Format : acteur principal · préconditions · scénario nominal · variantes/er
 - **EF-070** Reconstruire les index sans interruption de lecture.
 - **EF-071** Réconcilier fichiers et index au démarrage et périodiquement.
 - **EF-072** Sauvegarder et restaurer.
-- **EF-073** Diagnostiquer l'installation (`amem doctor` : base, extensions, fournisseurs, droits fichiers, travaux bloqués, index périmés).
+- **EF-073** Diagnostiquer l'installation (`hongandi doctor` : base, extensions, fournisseurs, droits fichiers, travaux bloqués, index périmés).
 - **EF-074** Évaluer la qualité de recherche sur un jeu de tests.
 - **EF-075** Installer et vérifier une intégration, pour les deux familles : orchestrateur (Multica) et agent direct (Claude Code, Codex).
 
@@ -379,7 +379,7 @@ Fonctionnalité: Projets et intégrations
 
   Scénario: même mémoire depuis Multica et depuis Claude Code
     Étant donné le projet "mra" rattaché au dépôt "github.com/acme/mra-api"
-    Et un agent Multica "dev-senior" configuré avec le mcp_config produit par amem
+    Et un agent Multica "dev-senior" configuré avec le mcp_config produit par hongandi
     Quand Multica lance "dev-senior" sur un ticket dont la tâche contient le dépôt "mra-api"
     Et que l'agent enregistre l'incident "INC-2026-020"
     Alors un développeur qui lance Claude Code dans un clone de "mra-api" retrouve "INC-2026-020" par memory_search

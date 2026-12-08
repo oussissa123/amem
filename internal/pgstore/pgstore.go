@@ -46,10 +46,10 @@ func Open(ctx context.Context, url string) (*DB, error) {
 func (db *DB) Close() { db.Pool.Close() }
 
 // migrate applies embedded migrations in order, under an advisory lock so
-// several amem processes can start at once.
+// several hongandi processes can start at once.
 func (db *DB) migrate(ctx context.Context) error {
 	return pgx.BeginFunc(ctx, db.Pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('amem:migrate'))`); err != nil {
+		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('hongandi:migrate'))`); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`); err != nil {
@@ -85,12 +85,12 @@ func (db *DB) migrate(ctx context.Context) error {
 
 // LockKnowledge serialises writers of one document across processes (spec 02 §5.2).
 func LockKnowledge(ctx context.Context, tx pgx.Tx, project, key string) error {
-	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('amem:' || $1 || ':' || $2))`, project, key)
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('hongandi:' || $1 || ':' || $2))`, project, key)
 	return err
 }
 
 func LockProject(ctx context.Context, tx pgx.Tx, project string) error {
-	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('amem:project:' || $1))`, project)
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('hongandi:project:' || $1))`, project)
 	return err
 }
 

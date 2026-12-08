@@ -16,19 +16,19 @@ jobs:
         # pgvector : les tests sémantiques s'exécutent (ignorés sans l'extension).
         image: pgvector/pgvector:0.8.1-pg17
         env:
-          POSTGRES_USER: amem
-          POSTGRES_PASSWORD: amem
-          POSTGRES_DB: amem
+          POSTGRES_USER: hongandi
+          POSTGRES_PASSWORD: hongandi
+          POSTGRES_DB: hongandi
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U amem"
+          --health-cmd "pg_isready -U hongandi"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
     env:
       # Base d'administration : chaque test d'intégration y crée sa base jetable.
-      AMEM_TEST_DATABASE_URL: postgres://amem:amem@localhost:5432/postgres?sslmode=disable
+      HONGANDI_TEST_DATABASE_URL: postgres://hongandi:hongandi@localhost:5432/postgres?sslmode=disable
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -46,6 +46,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Construire l'image
-        run: docker build -t amem:ci .
+        run: docker build -t hongandi:ci .
       - name: Smoke test
-        run: docker run --rm amem:ci --help
+        run: docker run --rm hongandi:ci --help

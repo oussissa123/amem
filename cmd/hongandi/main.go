@@ -1,4 +1,4 @@
-// Command amem is the single binary of Agent Memory Core: CLI, MCP server
+// Command hongandi is the single binary of Hongandi: CLI, MCP server
 // (stdio) and HTTP server (REST + MCP).
 package main
 
@@ -22,17 +22,17 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
-	"github.com/oussissa/amem/internal/adapter"
-	"github.com/oussissa/amem/internal/config"
-	"github.com/oussissa/amem/internal/docstore"
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/embed"
-	"github.com/oussissa/amem/internal/eval"
-	"github.com/oussissa/amem/internal/httpapi"
-	"github.com/oussissa/amem/internal/mcpserver"
-	"github.com/oussissa/amem/internal/pgstore"
-	"github.com/oussissa/amem/internal/search"
-	"github.com/oussissa/amem/internal/service"
+	"github.com/oussissa/hongandi/internal/adapter"
+	"github.com/oussissa/hongandi/internal/config"
+	"github.com/oussissa/hongandi/internal/docstore"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/embed"
+	"github.com/oussissa/hongandi/internal/eval"
+	"github.com/oussissa/hongandi/internal/httpapi"
+	"github.com/oussissa/hongandi/internal/mcpserver"
+	"github.com/oussissa/hongandi/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/search"
+	"github.com/oussissa/hongandi/internal/service"
 )
 
 var version = "0.1.0-dev"
@@ -48,8 +48,8 @@ type app struct {
 func main() {
 	a := &app{cfg: config.Load()}
 	root := &cobra.Command{
-		Use:           "amem",
-		Short:         "Agent Memory Core — durable project memory for AI agents",
+		Use:           "hongandi",
+		Short:         "Hongandi — durable project memory for AI agents",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Version:       version,
@@ -107,7 +107,7 @@ func (a *app) open(ctx context.Context) error {
 
 // embedNow computes the embeddings of what a CLI command just wrote, when no
 // server is running to do it. A failure is only reported: the indexer of
-// `amem serve` / `amem mcp` or `amem embed sync` catches up later.
+// `hongandi serve` / `hongandi mcp` or `hongandi embed sync` catches up later.
 func (a *app) embedNow(ctx context.Context) {
 	if !a.svc.SemanticEnabled() {
 		return
@@ -319,7 +319,7 @@ func (a *app) serveCmd() *cobra.Command {
 				defer cancel()
 				srv.Shutdown(ctx)
 			}()
-			log.Info("amem listening", "addr", a.cfg.Listen, "version", version)
+			log.Info("hongandi listening", "addr", a.cfg.Listen, "version", version)
 			if err := srv.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 				return err
 			}
@@ -655,8 +655,8 @@ func (a *app) embedCmd() *cobra.Command {
 	cmd.AddCommand(&cobra.Command{
 		Use:   "sync",
 		Short: "Compute the missing embeddings of every project now, with the configured model",
-		Long: "Computes the vectors missing for the model set by AMEM_EMBEDDINGS_*. Changing model: set the new\n" +
-			"model and run `amem embed sync`; vectors of unchanged chunks are reused per model.",
+		Long: "Computes the vectors missing for the model set by HONGANDI_EMBEDDINGS_*. Changing model: set the new\n" +
+			"model and run `hongandi embed sync`; vectors of unchanged chunks are reused per model.",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if err := a.open(cmd.Context()); err != nil {
 				return err
@@ -809,7 +809,7 @@ func (a *app) grantCmd() *cobra.Command {
 // ---- integrations (spec 02 §12.2)
 
 func (a *app) adapterCmd() *cobra.Command {
-	cmd := &cobra.Command{Use: "adapter", Short: "Connect amem to Multica, Claude Code or Codex"}
+	cmd := &cobra.Command{Use: "adapter", Short: "Connect hongandi to Multica, Claude Code or Codex"}
 	var agent, mode, server, dir, binary string
 	install := &cobra.Command{
 		Use: "install <multica|claude-code|codex>", Short: "Generate the integration configuration", Args: cobra.ExactArgs(1),
@@ -839,22 +839,22 @@ func (a *app) adapterCmd() *cobra.Command {
 			default:
 				return fmt.Errorf("unknown tool %q", args[0])
 			}
-			if a.cfg.DatabaseURL != config.DefaultDatabaseURL || os.Getenv("AMEM_ROOT") != "" {
-				fmt.Println("Note: AMEM_DATABASE_URL / AMEM_ROOT differ from the defaults; export them in the environment the agent is launched from.")
+			if a.cfg.DatabaseURL != config.DefaultDatabaseURL || os.Getenv("HONGANDI_ROOT") != "" {
+				fmt.Println("Note: HONGANDI_DATABASE_URL / HONGANDI_ROOT differ from the defaults; export them in the environment the agent is launched from.")
 			}
 			return nil
 		},
 	}
 	install.Flags().StringVar(&agent, "agent", "", "Multica agent name (multica)")
 	install.Flags().StringVar(&mode, "mode", "stdio", "stdio or http (multica)")
-	install.Flags().StringVar(&server, "server", "", "amem server URL for --mode http")
+	install.Flags().StringVar(&server, "server", "", "hongandi server URL for --mode http")
 	install.Flags().StringVar(&dir, "dir", ".", "repository directory (claude-code, codex)")
-	install.Flags().StringVar(&binary, "binary", "", "path of the amem binary seen by the agent (default: this binary)")
+	install.Flags().StringVar(&binary, "binary", "", "path of the hongandi binary seen by the agent (default: this binary)")
 	cmd.AddCommand(install)
 
 	var checkDir string
 	check := &cobra.Command{
-		Use: "check", Short: "Start `amem mcp` like an agent would and call memory_projects + memory_overview",
+		Use: "check", Short: "Start `hongandi mcp` like an agent would and call memory_projects + memory_overview",
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			exe, err := os.Executable()
 			if err != nil {
@@ -863,9 +863,9 @@ func (a *app) adapterCmd() *cobra.Command {
 			c := exec.Command(exe, "mcp")
 			c.Dir = checkDir
 			if a.project != "" {
-				c.Env = append(os.Environ(), "AMEM_PROJECT="+a.project)
+				c.Env = append(os.Environ(), "HONGANDI_PROJECT="+a.project)
 			}
-			client := mcp.NewClient(&mcp.Implementation{Name: "amem-adapter-check", Version: version}, nil)
+			client := mcp.NewClient(&mcp.Implementation{Name: "hongandi-adapter-check", Version: version}, nil)
 			ctx, cancel := context.WithTimeout(cmd.Context(), 30*time.Second)
 			defer cancel()
 			session, err := client.Connect(ctx, &mcp.CommandTransport{Command: c}, nil)
@@ -914,15 +914,15 @@ func (a *app) installMultica(ctx context.Context, agent, mode, server, binary st
 	var cfg map[string]any
 	switch mode {
 	case "stdio":
-		env := map[string]string{"AMEM_PRINCIPAL": principal}
+		env := map[string]string{"HONGANDI_PRINCIPAL": principal}
 		if a.cfg.DatabaseURL != config.DefaultDatabaseURL {
-			env["AMEM_DATABASE_URL"] = a.cfg.DatabaseURL
+			env["HONGANDI_DATABASE_URL"] = a.cfg.DatabaseURL
 		}
-		if os.Getenv("AMEM_ROOT") != "" {
-			env["AMEM_ROOT"] = a.cfg.Root
+		if os.Getenv("HONGANDI_ROOT") != "" {
+			env["HONGANDI_ROOT"] = a.cfg.Root
 		}
 		if a.project != "" {
-			env["AMEM_PROJECT"] = a.project
+			env["HONGANDI_PROJECT"] = a.project
 		}
 		cfg = adapter.MulticaStdio(binary, env)
 	case "http":
@@ -947,7 +947,7 @@ func (a *app) installMultica(ctx context.Context, agent, mode, server, binary st
 	fmt.Printf("# 1. mcp_config of the Multica agent %q (agent settings → MCP), principal %s:\n%s\n\n", agent, principal, b)
 	fmt.Printf("# 2. Add to the agent instructions:\n%s\n", adapter.Instructions)
 	if mode == "stdio" {
-		fmt.Printf("\n# amem must be installed at %s on every machine running a Multica daemon for this agent.\n", binary)
+		fmt.Printf("\n# hongandi must be installed at %s on every machine running a Multica daemon for this agent.\n", binary)
 	} else {
 		fmt.Println("\n# The token above is shown once; it is stored hashed. Revoke it by deleting the principal's tokens.")
 	}
