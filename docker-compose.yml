@@ -1,4 +1,4 @@
-# Installation d'amem : PostgreSQL + serveur amem (REST /v1, MCP /mcp).
+# Installation d'hongandi : PostgreSQL + serveur hongandi (REST /v1, MCP /mcp).
 #
 #   docker compose up -d          # base + serveur sur http://127.0.0.1:7420
 #   docker compose up -d db       # base seule, pour le binaire local (make db)
@@ -6,69 +6,69 @@
 #   docker compose --profile ollama up -d    # + Ollama local pour les embeddings
 #
 # La base est publiée sur 127.0.0.1:5433 pour ne pas gêner un PostgreSQL déjà
-# présent sur 5432 (valeur par défaut de AMEM_DATABASE_URL côté hôte).
+# présent sur 5432 (valeur par défaut de HONGANDI_DATABASE_URL côté hôte).
 # Elle embarque pgvector (docker/postgres/Dockerfile) : la recherche sémantique
-# s'active dès qu'un fournisseur d'embeddings est configuré (AMEM_EMBEDDINGS_*),
-# sinon amem reste en mode lexical.
+# s'active dès qu'un fournisseur d'embeddings est configuré (HONGANDI_EMBEDDINGS_*),
+# sinon hongandi reste en mode lexical.
 services:
   db:
     build: docker/postgres
-    image: amem-postgres:17-pgvector
-    container_name: amem-db
+    image: hongandi-postgres:17-pgvector
+    container_name: hongandi-db
     environment:
-      POSTGRES_USER: amem
-      POSTGRES_PASSWORD: ${AMEM_DB_PASSWORD:-amem}
-      POSTGRES_DB: amem
+      POSTGRES_USER: hongandi
+      POSTGRES_PASSWORD: ${HONGANDI_DB_PASSWORD:-hongandi}
+      POSTGRES_DB: hongandi
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
-      - amem-db:/var/lib/postgresql/data
+      - hongandi-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U amem -d amem"]
+      test: ["CMD-SHELL", "pg_isready -U hongandi -d hongandi"]
       interval: 5s
       timeout: 3s
       retries: 10
     restart: unless-stopped
 
-  amem:
+  hongandi:
     build: .
-    image: amem:local
-    container_name: amem
+    image: hongandi:local
+    container_name: hongandi
     depends_on:
       db:
         condition: service_healthy
     environment:
-      AMEM_DATABASE_URL: postgres://amem:${AMEM_DB_PASSWORD:-amem}@db:5432/amem?sslmode=disable
+      HONGANDI_DATABASE_URL: postgres://hongandi:${HONGANDI_DB_PASSWORD:-hongandi}@db:5432/hongandi?sslmode=disable
       # Recherche sémantique : ollama (service ci-dessous, profil « ollama ») ou
       # openai (tout point de terminaison compatible /v1/embeddings). Vide : lexical.
-      AMEM_EMBEDDINGS_PROVIDER: ${AMEM_EMBEDDINGS_PROVIDER:-}
-      AMEM_EMBEDDINGS_BASE_URL: ${AMEM_EMBEDDINGS_BASE_URL:-http://ollama:11434}
-      AMEM_EMBEDDINGS_MODEL: ${AMEM_EMBEDDINGS_MODEL:-bge-m3}
-      AMEM_EMBEDDINGS_API_KEY_ENV: ${AMEM_EMBEDDINGS_API_KEY_ENV:-}
-      AMEM_EMBEDDINGS_DIMS: ${AMEM_EMBEDDINGS_DIMS:-}
+      HONGANDI_EMBEDDINGS_PROVIDER: ${HONGANDI_EMBEDDINGS_PROVIDER:-}
+      HONGANDI_EMBEDDINGS_BASE_URL: ${HONGANDI_EMBEDDINGS_BASE_URL:-http://ollama:11434}
+      HONGANDI_EMBEDDINGS_MODEL: ${HONGANDI_EMBEDDINGS_MODEL:-bge-m3}
+      HONGANDI_EMBEDDINGS_API_KEY_ENV: ${HONGANDI_EMBEDDINGS_API_KEY_ENV:-}
+      HONGANDI_EMBEDDINGS_DIMS: ${HONGANDI_EMBEDDINGS_DIMS:-}
     ports:
-      - "${AMEM_HTTP_BIND:-127.0.0.1}:7420:7420"
+      - "${HONGANDI_HTTP_BIND:-127.0.0.1}:7420:7420"
     volumes:
-      - amem-data:/data
+      - hongandi-data:/data
     restart: unless-stopped
 
   # Fournisseur d'embeddings local (optionnel) :
   #   docker compose --profile ollama up -d
   #   docker compose exec ollama ollama pull bge-m3
-  #   AMEM_EMBEDDINGS_PROVIDER=ollama docker compose up -d amem
+  #   HONGANDI_EMBEDDINGS_PROVIDER=ollama docker compose up -d hongandi
   ollama:
     image: ollama/ollama:0.12.6
-    container_name: amem-ollama
+    container_name: hongandi-ollama
     profiles: [ollama]
     volumes:
-      - amem-ollama:/root/.ollama
+      - hongandi-ollama:/root/.ollama
     restart: unless-stopped
 
 volumes:
   # Nom fixe : réutilise le volume créé par les versions précédentes (make db).
-  amem-db:
-    name: amem-db
-  amem-data:
-    name: amem-data
-  amem-ollama:
-    name: amem-ollama
+  hongandi-db:
+    name: hongandi-db
+  hongandi-data:
+    name: hongandi-data
+  hongandi-ollama:
+    name: hongandi-ollama

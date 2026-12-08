@@ -9,7 +9,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/oussissa/amem/internal/domain"
+	"github.com/oussissa/hongandi/internal/domain"
 )
 
 // RemotesAround returns the normalized remotes of the repository containing

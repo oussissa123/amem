@@ -1,8 +1,8 @@
-# Contributing to AMem
+# Contributing to Hongandi
 
-Thank you for your interest in contributing to AMem, an agent-memory system designed to provide persistent, structured and searchable memory across AI agents and tools.
+Thank you for your interest in contributing to Hongandi, an agent-memory system designed to provide persistent, structured and searchable memory across AI agents and tools.
 
-AMem welcomes bug reports, documentation improvements, tests, integrations, performance work and code contributions.
+Hongandi welcomes bug reports, documentation improvements, tests, integrations, performance work and code contributions.
 
 ## 1. Before contributing
 
@@ -16,7 +16,7 @@ AMem welcomes bug reports, documentation improvements, tests, integrations, perf
 
 Before a contribution can be merged, each contributor must accept the project's `CLA.md`.
 
-The CLA allows the contributor to retain copyright ownership while granting the AMem Project Owner the rights needed to distribute the contribution as part of AMem, including under separate commercial licenses.
+The CLA allows the contributor to retain copyright ownership while granting the Hongandi Project Owner the rights needed to distribute the contribution as part of Hongandi, including under separate commercial licenses.
 
 If you are contributing on behalf of an employer or another organisation, obtain the necessary authorisation and follow the organisation-contribution section of the CLA.
 
@@ -24,9 +24,9 @@ A merge request may be reviewed before CLA acceptance, but it must not be merged
 
 ## 3. Licensing of contributions
 
-By submitting a contribution for inclusion in AMem, you agree that it will be distributed as part of the project under the project's applicable license and that the CLA applies.
+By submitting a contribution for inclusion in Hongandi, you agree that it will be distributed as part of the project under the project's applicable license and that the CLA applies.
 
-The current project license is the **AMem Community License 1.0**. It is source-available and includes a restriction on selling AMem or providing paid services whose value derives entirely or substantially from AMem's functionality, unless separately authorised in writing by the copyright holder.
+The current project license is the **Hongandi Community License 1.0**. It is source-available and includes a restriction on selling Hongandi or providing paid services whose value derives entirely or substantially from Hongandi's functionality, unless separately authorised in writing by the copyright holder.
 
 Do not add dependencies, copied code, datasets, fonts, images or other third-party materials unless their licenses are compatible with the project's distribution model. Identify all such materials and include required notices.
 

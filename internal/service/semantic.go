@@ -7,10 +7,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/oussissa/amem/internal/chunk"
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/embed"
-	"github.com/oussissa/amem/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/chunk"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/embed"
+	"github.com/oussissa/hongandi/internal/pgstore"
 )
 
 // semantic holds the embeddings side of the service (spec 02 §6.3). It is
@@ -108,7 +108,7 @@ func (s *Service) wakeIndexer() {
 // chunks embedded.
 func (s *Service) EmbedPending(ctx context.Context) (int, error) {
 	if s.sem == nil {
-		return 0, domain.Errf(domain.CodeValidation, "no embeddings provider configured (AMEM_EMBEDDINGS_PROVIDER)")
+		return 0, domain.Errf(domain.CodeValidation, "no embeddings provider configured (HONGANDI_EMBEDDINGS_PROVIDER)")
 	}
 	done := 0
 	for {

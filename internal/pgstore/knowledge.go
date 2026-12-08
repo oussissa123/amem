@@ -9,9 +9,9 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/oussissa/amem/internal/chunk"
-	"github.com/oussissa/amem/internal/docstore"
-	"github.com/oussissa/amem/internal/domain"
+	"github.com/oussissa/hongandi/internal/chunk"
+	"github.com/oussissa/hongandi/internal/docstore"
+	"github.com/oussissa/hongandi/internal/domain"
 )
 
 // Q is implemented by *pgxpool.Pool and pgx.Tx.
@@ -59,9 +59,9 @@ func NextKey(ctx context.Context, tx pgx.Tx, project string, t domain.Type, year
 
 const insertChunkSQL = `INSERT INTO chunks (project_id, knowledge_id, version, ordinal, section, text, token_count, text_hash, embed_hash, tsv)
 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$12,
-  setweight(to_tsvector('amem_simple',$9),'A') || setweight(to_tsvector('amem_fr',$9),'A') || setweight(to_tsvector('amem_en',$9),'A') ||
-  setweight(to_tsvector('amem_simple',$10),'B') || setweight(to_tsvector('amem_fr',$10),'B') || setweight(to_tsvector('amem_en',$10),'B') ||
-  setweight(to_tsvector('amem_fr',$11),'C') || setweight(to_tsvector('amem_en',$11),'C') || setweight(to_tsvector('amem_simple',$11),'D'))`
+  setweight(to_tsvector('hongandi_simple',$9),'A') || setweight(to_tsvector('hongandi_fr',$9),'A') || setweight(to_tsvector('hongandi_en',$9),'A') ||
+  setweight(to_tsvector('hongandi_simple',$10),'B') || setweight(to_tsvector('hongandi_fr',$10),'B') || setweight(to_tsvector('hongandi_en',$10),'B') ||
+  setweight(to_tsvector('hongandi_fr',$11),'C') || setweight(to_tsvector('hongandi_en',$11),'C') || setweight(to_tsvector('hongandi_simple',$11),'D'))`
 
 // Project writes the derived projection of a document: knowledge row,
 // relations and chunks (spec 02 §6). Embeddings are computed afterwards by

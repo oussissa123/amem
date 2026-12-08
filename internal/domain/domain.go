@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-const SchemaKnowledge = "amem/knowledge/v1"
+const SchemaKnowledge = "hongandi/knowledge/v1"
 
 type Type string
 

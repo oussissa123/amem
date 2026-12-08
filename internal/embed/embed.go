@@ -37,7 +37,7 @@ type Embedder interface {
 	Embed(ctx context.Context, texts []string, kind InputKind) ([][]float32, error)
 }
 
-// Config is the `embeddings` section (AMEM_EMBEDDINGS_*).
+// Config is the `embeddings` section (HONGANDI_EMBEDDINGS_*).
 type Config struct {
 	Provider  string // none | ollama | openai
 	BaseURL   string

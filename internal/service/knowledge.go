@@ -13,11 +13,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/oklog/ulid/v2"
 
-	"github.com/oussissa/amem/internal/docstore"
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/pgstore"
-	"github.com/oussissa/amem/internal/search"
-	"github.com/oussissa/amem/internal/secrets"
+	"github.com/oussissa/hongandi/internal/docstore"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/search"
+	"github.com/oussissa/hongandi/internal/secrets"
 )
 
 // RecordInput is the creation payload (UC-05). Field names match the MCP tool.
@@ -467,7 +467,7 @@ func (s *Service) mutate(ctx context.Context, c *Caller, project, key string, ex
 			return err
 		}
 		if hash != row.ContentHash {
-			e := domain.Errf(domain.CodeVersionConflict, "the file of "+row.Key+" was modified outside amem; run `amem index rebuild` then retry")
+			e := domain.Errf(domain.CodeVersionConflict, "the file of "+row.Key+" was modified outside hongandi; run `hongandi index rebuild` then retry")
 			e.Details = map[string]any{"current_version": row.Version}
 			return e
 		}

@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-const SchemaProject = "amem/project/v1"
+const SchemaProject = "hongandi/project/v1"
 
 // Project is the unit of memory (spec 00 §4.5), stored as project.yaml.
 type Project struct {

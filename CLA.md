@@ -1,18 +1,18 @@
-# AMem Contributor License Agreement (CLA)
+# Hongandi Contributor License Agreement (CLA)
 
-**Project:** AMem  
+**Project:** Hongandi  
 **Effective date:** 2026-11-21  
 **Project copyright holder / recipient:** oussissa
 
-This Contributor License Agreement ("Agreement") clarifies the rights a contributor grants when submitting a contribution to AMem. It is intended to allow the community to use and improve AMem while allowing the Project Owner to distribute AMem under its community license and under separate commercial licenses.
+This Contributor License Agreement ("Agreement") clarifies the rights a contributor grants when submitting a contribution to Hongandi. It is intended to allow the community to use and improve Hongandi while allowing the Project Owner to distribute Hongandi under its community license and under separate commercial licenses.
 
 By submitting a Contribution, you accept this Agreement.
 
 ## 1. Definitions
 
 - **"You" or "Contributor"** means the individual or legal entity submitting a Contribution.
-- **"Contribution"** means any source code, documentation, design, test, patch, issue attachment or other material that You intentionally submit to the AMem project for inclusion or documentation, excluding material clearly marked in writing as "Not a Contribution".
-- **"Project"** means the AMem software project and its official repositories controlled by the Project Owner.
+- **"Contribution"** means any source code, documentation, design, test, patch, issue attachment or other material that You intentionally submit to the Hongandi project for inclusion or documentation, excluding material clearly marked in writing as "Not a Contribution".
+- **"Project"** means the Hongandi software project and its official repositories controlled by the Project Owner.
 - **"Project Owner"** means oussissa, or a successor expressly designated in writing.
 
 ## 2. Copyright license granted to the Project Owner
@@ -22,8 +22,8 @@ You retain ownership of the copyright in Your Contributions.
 You grant the Project Owner a perpetual, worldwide, non-exclusive, irrevocable, royalty-free, transferable and sublicensable copyright license to use, reproduce, modify, prepare derivative works of, publicly display, publicly perform, distribute, make available, import, and otherwise exploit Your Contributions, in source code or object code form, alone or as part of the Project.
 
 This grant expressly includes the right for the Project Owner to:
-- incorporate Your Contributions into AMem;
-- distribute Your Contributions under the AMem Community License or another license;
+- incorporate Your Contributions into Hongandi;
+- distribute Your Contributions under the Hongandi Community License or another license;
 - offer the Project, including Your Contributions, under separate commercial, proprietary, SaaS, hosted or managed-service agreements;
 - authorise customers, partners and distributors to exercise rights granted by such separate agreements.
 

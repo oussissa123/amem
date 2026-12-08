@@ -12,10 +12,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/oussissa/amem/internal/chunk"
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/embed"
-	"github.com/oussissa/amem/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/chunk"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/embed"
+	"github.com/oussissa/hongandi/internal/pgstore"
 )
 
 type Context struct {
@@ -61,7 +61,7 @@ type Weights struct {
 	MinCoverage        float64
 	MaxRequiredMatches int
 	// SemanticMinSimilarity is the cosine similarity above which a
-	// semantic match alone makes a result relevant (calibrated by amem eval).
+	// semantic match alone makes a result relevant (calibrated by hongandi eval).
 	SemanticMinSimilarity float64
 }
 
@@ -208,10 +208,10 @@ func Run(ctx context.Context, q pgstore.Q, req Request) (*Response, error) {
 	if text != "" {
 		lexArgs := append([]any{req.Project, text}, args[1:]...)
 		rows, err := q.Query(ctx, `WITH q AS (
-			  SELECT (replace(plainto_tsquery('amem_fr', $2)::text, ' & ', ' | ')::tsquery
-			       || replace(plainto_tsquery('amem_en', $2)::text, ' & ', ' | ')::tsquery) AS tq,
-			         tsvector_to_array(to_tsvector('amem_fr', $2)) AS lfr,
-			         tsvector_to_array(to_tsvector('amem_en', $2)) AS len
+			  SELECT (replace(plainto_tsquery('hongandi_fr', $2)::text, ' & ', ' | ')::tsquery
+			       || replace(plainto_tsquery('hongandi_en', $2)::text, ' & ', ' | ')::tsquery) AS tq,
+			         tsvector_to_array(to_tsvector('hongandi_fr', $2)) AS lfr,
+			         tsvector_to_array(to_tsvector('hongandi_en', $2)) AS len
 			), best AS (
 			  SELECT DISTINCT ON (c.knowledge_id) c.knowledge_id, c.section, c.text, ts_rank_cd(c.tsv, q.tq, 32) AS rank
 			  FROM chunks c JOIN knowledge k ON k.id = c.knowledge_id, q

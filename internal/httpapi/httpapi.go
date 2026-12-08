@@ -14,11 +14,11 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/mcpserver"
-	"github.com/oussissa/amem/internal/pgstore"
-	"github.com/oussissa/amem/internal/search"
-	"github.com/oussissa/amem/internal/service"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/mcpserver"
+	"github.com/oussissa/hongandi/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/search"
+	"github.com/oussissa/hongandi/internal/service"
 )
 
 type ctxKey struct{}
@@ -88,8 +88,8 @@ func (a *API) auth(next http.Handler) http.Handler {
 		c := &service.Caller{
 			Principal:   principal,
 			Grants:      grants,
-			Configured:  r.Header.Get("X-Amem-Project"),
-			ExternalRef: r.Header.Get("X-Amem-External-Ref"),
+			Configured:  r.Header.Get("X-Hongandi-Project"),
+			ExternalRef: r.Header.Get("X-Hongandi-External-Ref"),
 		}
 		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), ctxKey{}, c)))
 	})
@@ -119,7 +119,7 @@ func (a *API) problem(w http.ResponseWriter, err error) {
 		}
 	}
 	body := map[string]any{
-		"type": "https://amem.dev/errors/" + e.Code, "title": e.Message, "status": status, "code": e.Code,
+		"type": "https://hongandi.dev/errors/" + e.Code, "title": e.Message, "status": status, "code": e.Code,
 	}
 	if len(e.Fields) > 0 {
 		body["errors"] = e.Fields

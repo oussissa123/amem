@@ -1,16 +1,16 @@
--- Agent Memory Core — initial schema (spec 02 §5.1).
--- Classes: D = derived (rebuilt from files by `amem index rebuild`), O = operational.
+-- Hongandi — initial schema (spec 02 §5.1).
+-- Classes: D = derived (rebuilt from files by `hongandi index rebuild`), O = operational.
 
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE EXTENSION IF NOT EXISTS unaccent;
 
 -- Text search configurations: accent-insensitive simple, French and English.
-CREATE TEXT SEARCH CONFIGURATION amem_simple (COPY = simple);
-ALTER TEXT SEARCH CONFIGURATION amem_simple ALTER MAPPING FOR hword, hword_part, word WITH unaccent, simple;
-CREATE TEXT SEARCH CONFIGURATION amem_fr (COPY = french);
-ALTER TEXT SEARCH CONFIGURATION amem_fr ALTER MAPPING FOR hword, hword_part, word WITH unaccent, french_stem;
-CREATE TEXT SEARCH CONFIGURATION amem_en (COPY = english);
-ALTER TEXT SEARCH CONFIGURATION amem_en ALTER MAPPING FOR hword, hword_part, word WITH unaccent, english_stem;
+CREATE TEXT SEARCH CONFIGURATION hongandi_simple (COPY = simple);
+ALTER TEXT SEARCH CONFIGURATION hongandi_simple ALTER MAPPING FOR hword, hword_part, word WITH unaccent, simple;
+CREATE TEXT SEARCH CONFIGURATION hongandi_fr (COPY = french);
+ALTER TEXT SEARCH CONFIGURATION hongandi_fr ALTER MAPPING FOR hword, hword_part, word WITH unaccent, french_stem;
+CREATE TEXT SEARCH CONFIGURATION hongandi_en (COPY = english);
+ALTER TEXT SEARCH CONFIGURATION hongandi_en ALTER MAPPING FOR hword, hword_part, word WITH unaccent, english_stem;
 
 -- O
 CREATE TABLE projects (

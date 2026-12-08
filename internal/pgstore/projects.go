@@ -12,7 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/oklog/ulid/v2"
 
-	"github.com/oussissa/amem/internal/domain"
+	"github.com/oussissa/hongandi/internal/domain"
 )
 
 type ProjectRow struct {
@@ -132,7 +132,7 @@ func CreateToken(ctx context.Context, q Q, principal string, ttl time.Duration) 
 		}
 		b[i] = base62[n.Int64()]
 	}
-	token := "amem_" + string(b)
+	token := "hongandi_" + string(b)
 	sum := sha256.Sum256([]byte(token))
 	var exp any
 	if ttl > 0 {

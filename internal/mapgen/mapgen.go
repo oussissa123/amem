@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/oussissa/amem/internal/chunk"
-	"github.com/oussissa/amem/internal/domain"
-	"github.com/oussissa/amem/internal/pgstore"
+	"github.com/oussissa/hongandi/internal/chunk"
+	"github.com/oussissa/hongandi/internal/domain"
+	"github.com/oussissa/hongandi/internal/pgstore"
 )
 
 const (
